@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana de Pruebas 202610</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f5f2ee;--surface:#fff;--primary:#1a3a2a;--accent:#c8a96e;--accent2:#e8dcc8;--text:#1a1a1a;--muted:#6b6b6b;--border:#ddd8d0;--yes:#2d6a4f;--no:#9b2226;--yes-bg:#d8f3dc;--no-bg:#ffd6d6;--shadow:0 4px 24px rgba(0,0,0,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+header{background:var(--primary);color:#fff;padding:2.5rem 2rem 2rem;text-align:center}
+header .badge{display:inline-block;background:var(--accent);color:var(--primary);font-weight:600;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;padding:.3rem .9rem;border-radius:20px;margin-bottom:.9rem}
+header h1{font-family:"Playfair Display",serif;font-size:clamp(1.6rem,5vw,2.4rem)}
+.session-bar{background:var(--primary);color:rgba(255,255,255,.8);text-align:center;font-size:.78rem;padding:.45rem 1rem}
+.session-bar span{color:var(--accent);font-weight:700}
+.steps-bar{display:flex;align-items:center;justify-content:center;padding:1.2rem 1rem;background:var(--accent2);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:.2rem}
+.step{display:flex;align-items:center;gap:.4rem;font-size:.78rem;font-weight:500;color:var(--muted)}
+.step.active{color:var(--primary)}.step.done{color:var(--yes)}
+.step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:600;background:var(--border);color:var(--muted);flex-shrink:0}
+.step.active .step-num{background:var(--primary);color:#fff}.step.done .step-num{background:var(--yes);color:#fff}
+.step-sep{color:var(--border);padding:0 .4rem}
+main{max-width:680px;margin:0 auto;padding:2rem 1rem 4rem}
+.card{background:var(--surface);border-radius:16px;padding:2rem;box-shadow:var(--shadow);margin-bottom:1.2rem;border:1px solid var(--border);animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.card-label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:.5rem}
+.card h2{font-size:1.1rem;font-weight:600;margin-bottom:1.2rem}
+.select-wrap{position:relative;margin-bottom:1rem}
+select{width:100%;padding:.85rem 2.5rem .85rem 1rem;font-family:inherit;font-size:.95rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);appearance:none;cursor:pointer}
+select:focus{outline:none;border-color:var(--primary)}
+select:disabled{opacity:.45;cursor:not-allowed}
+.select-wrap::after{content:"▾";position:absolute;right:1rem;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.impresion-block{background:var(--accent2);border:1.5px solid var(--border);border-radius:12px;padding:1rem 1.1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.impresion-label{font-size:.9rem;font-weight:500}
+.impresion-toggle{display:flex;gap:.4rem;flex-shrink:0}
+.imp-btn{padding:.38rem 1rem;border-radius:8px;font-family:inherit;font-size:.82rem;font-weight:600;border:1.5px solid;cursor:pointer;transition:all .18s}
+.imp-btn.si{border-color:var(--yes);color:var(--yes);background:transparent}
+.imp-btn.si:hover,.imp-btn.si.active{background:var(--yes);color:#fff}
+.imp-btn.no{border-color:var(--no);color:var(--no);background:transparent}
+.imp-btn.no:hover,.imp-btn.no.active{background:var(--no);color:#fff}
+.progress-info{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted);margin-bottom:.4rem}
+.progress-bar{width:100%;height:5px;background:var(--border);border-radius:10px;overflow:hidden;margin-bottom:1.2rem}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--yes),#40916c);border-radius:10px;transition:width .4s ease}
+.ayudantes-title{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:.9rem}
+.ayudante-row{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.9rem 1rem;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);margin-bottom:.7rem;transition:all .2s}
+.ayudante-row.answered-si{border-color:var(--yes);background:#f0fbf4}
+.ayudante-row.answered-no{border-color:var(--no);background:#fff5f5}
+.ayudante-info{flex:1;min-width:0}
+.ayudante-nombre{font-weight:500;font-size:.9rem}
+.ayudante-email{font-size:.75rem;color:var(--muted);margin-top:2px}
+.coord-badge{font-size:.65rem;background:var(--accent);color:var(--primary);font-weight:600;padding:.15rem .5rem;border-radius:20px;margin-left:.5rem}
+.toggle-group{display:flex;gap:.4rem;flex-shrink:0}
+.toggle-btn{padding:.38rem .85rem;border-radius:8px;font-family:inherit;font-size:.8rem;font-weight:600;border:1.5px solid;cursor:pointer;transition:all .18s}
+.toggle-btn.si{border-color:var(--yes);color:var(--yes);background:transparent}
+.toggle-btn.si:hover,.toggle-btn.si.active{background:var(--yes);color:#fff}
+.toggle-btn.no{border-color:var(--no);color:var(--no);background:transparent}
+.toggle-btn.no:hover,.toggle-btn.no.active{background:var(--no);color:#fff}
+.toggle-btn.pendiente{border-color:#e67e00;color:#e67e00;background:transparent}
+.toggle-btn.pendiente:hover,.toggle-btn.pendiente.active{background:#e67e00;color:#fff}
+.ayudante-row.answered-pendiente{border-color:#e67e00;background:#fff8f0}
+.otro-row{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem}
+.otro-input{flex:1;padding:.7rem 1rem;font-family:inherit;font-size:.9rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text)}
+.otro-input:focus{outline:none;border-color:var(--primary)}
+.otro-remove{width:32px;height:32px;border-radius:8px;border:1.5px solid var(--border);background:transparent;color:var(--muted);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.otro-remove:hover{border-color:var(--no);color:var(--no)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.8rem 1.6rem;border-radius:10px;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--primary);color:#fff;width:100%;justify-content:center;margin-top:1.2rem}
+.btn-primary:hover{background:#2d5a40;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-ghost{background:transparent;color:var(--muted);border:1.5px solid var(--border);font-size:.82rem;padding:.55rem 1rem}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-export{background:var(--accent);color:var(--primary);width:100%;justify-content:center;margin-top:.7rem}
+.btn-export:hover{background:#b8923a;transform:translateY(-1px)}
+.btn-excel{background:#1d6f42;color:#fff;width:100%;justify-content:center;margin-top:.7rem}
+.btn-excel:hover{background:#155232;transform:translateY(-1px)}
+.actions-row{display:flex;gap:.7rem;margin-top:1.2rem}
+.actions-row .btn{flex:1;justify-content:center}
+#summary{display:none}
+#summary.visible{display:block}
+.summary-header{text-align:center;padding:1.5rem;background:linear-gradient(135deg,var(--primary),#2d5a40);border-radius:14px;color:#fff;margin-bottom:1.2rem}
+.summary-header .check{font-size:2.5rem;margin-bottom:.4rem}
+.summary-header h2{font-family:"Playfair Display",serif;font-size:1.4rem}
+.summary-header p{font-size:.85rem;opacity:.75;margin-top:.3rem}
+.summary-meta{font-size:.82rem;color:var(--muted);background:var(--accent2);padding:.7rem 1rem;border-radius:8px;margin-bottom:1.2rem}
+.summary-meta span{font-weight:600;color:var(--text)}
+.summary-group-title{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;font-weight:600;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.summary-group-title.cuida{color:var(--yes)}.summary-group-title.no-cuida{color:var(--no)}
+.summary-pill{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .85rem;border-radius:8px;font-size:.83rem;font-weight:500;margin:.25rem .2rem}
+.summary-pill.si{background:var(--yes-bg);color:var(--yes);border:1px solid #b7e4c7}
+.summary-pill.no{background:var(--no-bg);color:var(--no);border:1px solid #ffb3b3}
+.summary-pill.pendiente{background:#fff3e0;color:#e67e00;border:1px solid #ffcc80}
+.summary-pill.otro{background:#e0f4ff;color:#1565c0;border:1px solid #90caf9}
+.summary-pill.imp-si{background:#e0f4ff;color:#1565c0;border:1px solid #90caf9}
+.summary-pill.imp-no{background:#f3e5f5;color:#6a1b9a;border:1px solid #ce93d8}
+.empty{text-align:center;color:var(--muted);padding:1.5rem;font-size:.88rem}
+@media(max-width:480px){.card{padding:1.4rem}.ayudante-row{flex-direction:column;align-items:flex-start}.toggle-group{width:100%}.toggle-btn{flex:1;text-align:center}}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">202610</div>
+  <h1>Semana de Pruebas</h1>
+</header>
+<div class="steps-bar">
+  <div class="step active" id="step1"><span class="step-num">1</span> Curso</div>
+  <span class="step-sep">›</span>
+  <div class="step" id="step2"><span class="step-num">2</span> Impresión</div>
+  <span class="step-sep">›</span>
+  <div class="step" id="step3"><span class="step-num">3</span> Vigilancia</div>
+  <span class="step-sep">›</span>
+  <div class="step" id="step4"><span class="step-num">4</span> Resumen</div>
+</div>
+<main>
+  <div id="form-section">
+    <div class="card">
+      <div class="card-label">Paso 1</div>
+      <h2>Seleccione su nombre y curso</h2>
+      <div class="select-wrap">
+        <select id="sel-prof" onchange="onProfesorChange()" disabled>
+          <option value="">Cargando lista de cursos…</option>
+        </select>
+      </div>
+      <div class="select-wrap" id="curso-wrap" style="display:none">
+        <select id="sel-curso" onchange="onCursoChange()" disabled>
+          <option value="">— Seleccione un curso —</option>
+        </select>
+      </div>
+      <div id="email-wrap" style="display:none; margin-top:1rem;">
+        <label style="font-size:.82rem;color:var(--muted);font-weight:500;display:block;margin-bottom:.4rem;">Correo electrónico</label>
+        <input type="email" id="correo-prof" placeholder="nombre@universidad.cl"
+          style="width:100%;padding:.85rem 1rem;font-family:inherit;font-size:.92rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);"
+          oninput="validarEmail()" />
+        <div id="email-error" style="font-size:.75rem;color:var(--no);margin-top:.3rem;display:none;">Ingrese un correo válido</div>
+      </div>
+      <button class="btn btn-primary" id="btn-paso1" disabled onclick="irAPaso2()" style="margin-top:1.2rem;">Continuar →</button>
+    </div>
+    <div class="card" id="impresion-card" style="display:none">
+      <div class="card-label">Paso 2</div>
+      <h2>¿Requiere impresión por la Facultad?</h2>
+      <div class="impresion-block">
+        <div class="impresion-label">🖨️ Impresión de pruebas</div>
+        <div class="impresion-toggle">
+          <button class="imp-btn si" id="imp-si" onclick="marcarImpresion('si')">Sí</button>
+          <button class="imp-btn no" id="imp-no" onclick="marcarImpresion('no')">No</button>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="btn-siguiente" disabled onclick="mostrarAyudantes()">Continuar →</button>
+    </div>
+    <div class="card" id="ayudantes-card" style="display:none">
+      <div class="card-label">Paso 3</div>
+      <h2>¿Quién cuidará la prueba?</h2>
+      <p style="font-size:.83rem;color:var(--muted);margin-bottom:1rem;">Seleccione una opción para cada ayudante: <strong>Sí</strong>, <strong>No</strong> o <strong>Por confirmar</strong>.</p>
+      <div class="progress-info">
+        <span id="prog-text">0 de 0 respondidos</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+ 
+      <!-- Profesor presente -->
+      <div class="impresion-block" style="margin-bottom:1.2rem;">
+        <div class="impresion-label">👨‍🏫 ¿Estarás presente como profesor durante la evaluación?</div>
+        <div class="impresion-toggle">
+          <button class="imp-btn si" id="prof-presente-si" onclick="marcarProfesorPresente('si')">Sí</button>
+          <button class="imp-btn no" id="prof-presente-no" onclick="marcarProfesorPresente('no')">No</button>
+        </div>
+      </div>
+ 
+      <div class="ayudantes-title">Ayudantes asignados</div>
+      <div id="ayudantes-list"></div>
+ 
+      <div style="margin-top:1.2rem">
+        <div class="ayudantes-title" style="margin-bottom:.6rem">Otras personas que cuidarán la prueba</div>
+        <div id="otros-list"></div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:.6rem;font-size:.85rem" onclick="agregarOtro()">+ Agregar otra persona</button>
+      </div>
+ 
+      <!-- Observaciones -->
+      <div style="margin-top:1.2rem">
+        <div class="ayudantes-title" style="margin-bottom:.6rem">Observaciones</div>
+        <textarea id="observaciones" placeholder="Escriba aquí cualquier observación relevante..."
+          style="width:100%;padding:.85rem 1rem;font-family:inherit;font-size:.9rem;border:1.5px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);resize:vertical;min-height:90px;"></textarea>
+      </div>
+ 
+      <button class="btn btn-primary" id="btn-confirmar" disabled onclick="confirmar()">Enviar →</button>
+    </div>
+  </div>
+  <div id="summary">
+    <div class="summary-header">
+      <div class="check">✓</div>
+      <h2>Registro completado</h2>
+      <p id="sum-meta-header"></p>
+    </div>
+    <div class="summary-meta" id="sum-meta"></div>
+    <div class="card">
+      <div class="summary-group-title" style="color:#1565c0;margin-bottom:.6rem">🖨️ Impresión por Facultad</div>
+      <div id="sum-impresion"></div><br>
+      <div class="summary-group-title cuida">✔ Cuidarán la prueba</div>
+      <div id="sum-si"><div class="empty">Ninguno marcado</div></div><br>
+      <div class="summary-group-title cuida" id="sum-otros-title" style="display:none">👤 Otras personas</div>
+      <div id="sum-otros"></div><br>
+      <div class="summary-group-title no-cuida">✘ No cuidarán la prueba</div>
+      <div id="sum-no"><div class="empty">Ninguno marcado</div></div><br>
+      <div class="summary-group-title" style="color:#e67e00">⏳ Por confirmar</div>
+      <div id="sum-pendiente"><div class="empty">Ninguno marcado</div></div><br>
+      <div class="summary-group-title" style="color:#1565c0">👨‍🏫 Profesor presente</div>
+      <div id="sum-prof-presente"></div><br>
+      <div class="summary-group-title" style="color:var(--muted)">📝 Observaciones</div>
+      <div id="sum-observaciones"><div class="empty">Sin observaciones</div></div>
+    </div>
+    <div class="actions-row">
+      <button class="btn btn-ghost" onclick="reiniciar()">← Volver a editar</button>
+      <button class="btn btn-export" onclick="exportarTexto()">📋 Copiar resumen</button>
+    </div>
+    <button class="btn btn-excel" onclick="descargarExcel()">📥 Descargar Excel</button>
+  </div>
+</main>
+<script>
+const PA_URL = "https://defaultb91e1a9b47184623882e6fb655d96b.f0.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/6001f308890547c3ba91016527120c1f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=n7hx1IwcuP3qf002pw2Tzhvmvry1HUKKEYjni22fo3M";
+// URL del flujo de Power Automate que expone la lista de SharePoint como JSON
+const SHAREPOINT_LIST_URL = "https://defaultb91e1a9b47184623882e6fb655d96b.f0.environment.api.powerplatform.com:443/powerautomate/automations/direct/cu/15/workflows/6ed9f97de34a44c89ab8163d36ea9e1f/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=-s9F5pSBM1P5EQGyuwIvYaS2hZ3BaKJvPv4Lxkvx1as";
+let CURSOS = [];
+let DATA = {};
+ 
+let respuestas = {}, currentAyudantes = [], currentCurso = '', currentProf = '', impresion = null, sessionLog = [], otrosCount = 0, profesorPresente = null;
+
+// Índice profesor -> [{curso, ayudantes}], se construye después de cargar los datos
+let PROF_CURSOS = {};
+let PROFESORES = [];
+
+function construirDataDesdeItems(items) {
+  DATA = {};
+  const cursosSet = new Set();
+  items.forEach(function(item) {
+    const curso = (item.curso || '').toString().trim();
+    const profesor = (item.profesor || '').toString().trim();
+    if (!curso || !profesor) return;
+    cursosSet.add(curso);
+    if (!DATA[curso]) DATA[curso] = {};
+    const ayudantes = [];
+    for (let i = 1; i <= 6; i++) {
+      const nombre = (item['ayudante' + i] || '').toString().trim();
+      if (nombre) ayudantes.push({ nombre: nombre, correo: '', coordinador: false });
+    }
+    DATA[curso][profesor] = ayudantes;
+  });
+  CURSOS = Array.from(cursosSet).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+}
+
+function construirIndices() {
+  PROF_CURSOS = {};
+  CURSOS.forEach(function(curso) {
+    Object.keys(DATA[curso]).forEach(function(prof) {
+      if (!PROF_CURSOS[prof]) PROF_CURSOS[prof] = [];
+      PROF_CURSOS[prof].push({ curso: curso, ayudantes: DATA[curso][prof] });
+    });
+  });
+  PROFESORES = Object.keys(PROF_CURSOS).sort(function(a, b) { return a.localeCompare(b, 'es'); });
+}
+
+function poblarSelectProfesor() {
+  const selProf = document.getElementById('sel-prof');
+  selProf.innerHTML = '<option value="">— Seleccione su nombre —</option>';
+  PROFESORES.forEach(function(prof) {
+    var o = document.createElement('option');
+    o.value = prof; o.textContent = prof;
+    selProf.appendChild(o);
+  });
+  selProf.disabled = false;
+}
+
+async function cargarRoster() {
+  const selProf = document.getElementById('sel-prof');
+  selProf.disabled = true;
+  selProf.innerHTML = '<option value="">Cargando lista de cursos…</option>';
+  try {
+    const res = await fetch(SHAREPOINT_LIST_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({}) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const items = await res.json();
+    construirDataDesdeItems(items);
+    construirIndices();
+    poblarSelectProfesor();
+  } catch (err) {
+    selProf.innerHTML = '<option value="">— Error al cargar. Recargue la página —</option>';
+    console.error('Error cargando roster desde SharePoint:', err);
+  }
+}
+
+cargarRoster();
+
+function resetDesdeCero() {
+  const cursoWrap = document.getElementById('curso-wrap');
+  const selCurso = document.getElementById('sel-curso');
+  cursoWrap.style.display = 'none';
+  selCurso.innerHTML = '<option value="">— Seleccione un curso —</option>';
+  selCurso.disabled = true;
+  document.getElementById('impresion-card').style.display = 'none';
+  document.getElementById('ayudantes-card').style.display = 'none';
+  document.getElementById('email-wrap').style.display = 'none';
+  document.getElementById('btn-paso1').disabled = true;
+  respuestas = {};
+  currentCurso = ''; currentProf = ''; currentAyudantes = [];
+  setStep(1);
+}
+
+function onProfesorChange() {
+  const prof = document.getElementById('sel-prof').value;
+  resetDesdeCero();
+  if (!prof) return;
+  currentProf = prof;
+  const opciones = PROF_CURSOS[prof];
+  const cursoWrap = document.getElementById('curso-wrap');
+  const selCurso = document.getElementById('sel-curso');
+
+  if (opciones.length === 1) {
+    // Dicta un solo curso: se autoselecciona
+    currentCurso = opciones[0].curso;
+    currentAyudantes = opciones[0].ayudantes;
+    cursoWrap.style.display = 'none';
+    mostrarPasoEmail();
+  } else {
+    // Dicta varios cursos: que elija cuál
+    cursoWrap.style.display = 'block';
+    selCurso.disabled = false;
+    opciones.forEach(function(op) {
+      var o = document.createElement('option');
+      o.value = op.curso; o.textContent = op.curso;
+      selCurso.appendChild(o);
+    });
+  }
+}
+
+function onCursoChange() {
+  const curso = document.getElementById('sel-curso').value;
+  document.getElementById('impresion-card').style.display = 'none';
+  document.getElementById('ayudantes-card').style.display = 'none';
+  document.getElementById('email-wrap').style.display = 'none';
+  document.getElementById('btn-paso1').disabled = true;
+  respuestas = {};
+  setStep(1);
+  if (!curso || !currentProf) return;
+  currentCurso = curso;
+  currentAyudantes = PROF_CURSOS[currentProf].find(function(op) { return op.curso === curso; }).ayudantes;
+  mostrarPasoEmail();
+}
+
+function mostrarPasoEmail() {
+  respuestas = {}; impresion = null; otrosCount = 0; profesorPresente = null;
+  document.getElementById('otros-list').innerHTML = '';
+  document.getElementById('imp-si').classList.remove('active');
+  document.getElementById('imp-no').classList.remove('active');
+  document.getElementById('prof-presente-si').classList.remove('active');
+  document.getElementById('prof-presente-no').classList.remove('active');
+  document.getElementById('btn-siguiente').disabled = true;
+  document.getElementById('ayudantes-card').style.display = 'none';
+  document.getElementById('impresion-card').style.display = 'none';
+  document.getElementById('correo-prof').value = '';
+  document.getElementById('email-wrap').style.display = 'block';
+  document.getElementById('btn-paso1').disabled = true;
+  renderAyudantes();
+}
+ 
+function validarEmail() {
+  const val = document.getElementById('correo-prof').value.trim();
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  document.getElementById('email-error').style.display = valid || !val ? 'none' : 'block';
+  document.getElementById('btn-paso1').disabled = !valid;
+}
+ 
+function irAPaso2() {
+  document.getElementById('impresion-card').style.display = 'block';
+  setStep(2);
+  document.getElementById('impresion-card').scrollIntoView({behavior:'smooth', block:'start'});
+}
+ 
+function marcarProfesorPresente(val) {
+  profesorPresente = val;
+  document.getElementById('prof-presente-si').classList.toggle('active', val === 'si');
+  document.getElementById('prof-presente-no').classList.toggle('active', val === 'no');
+}
+ 
+function marcarImpresion(val) {
+  impresion = val;
+  document.getElementById('imp-si').classList.toggle('active', val === 'si');
+  document.getElementById('imp-no').classList.toggle('active', val === 'no');
+  document.getElementById('btn-siguiente').disabled = false;
+}
+ 
+function mostrarAyudantes() {
+  document.getElementById('ayudantes-card').style.display = 'block';
+  setStep(3);
+  document.getElementById('ayudantes-card').scrollIntoView({behavior:'smooth',block:'start'});
+}
+ 
+function renderAyudantes() {
+  const list = document.getElementById('ayudantes-list');
+  list.innerHTML = '';
+  currentAyudantes.forEach(function(a) {
+    const id = encodeId(a.nombre);
+    const row = document.createElement('div');
+    row.className = 'ayudante-row';
+    row.id = 'row-' + id;
+    const nombre = a.nombre.replace(/</g,'&lt;');
+    row.innerHTML = '<div class="ayudante-info"><div class="ayudante-nombre">' + nombre + (a.coordinador ? '<span class="coord-badge">Coord.</span>' : '') + '</div>' + (a.correo ? '<div class="ayudante-email">' + a.correo + '</div>' : '') + '</div>' +
+      '<div class="toggle-group">' +
+      '<button class="toggle-btn si" id="btn-si-' + id + '">✔ Sí</button>' +
+      '<button class="toggle-btn no" id="btn-no-' + id + '">✘ No</button>' +
+      '<button class="toggle-btn pendiente" id="btn-pendiente-' + id + '">Por confirmar</button></div>';
+    row.querySelector('.toggle-btn.si').addEventListener('click', function() { marcar(a.nombre, 'si'); });
+    row.querySelector('.toggle-btn.no').addEventListener('click', function() { marcar(a.nombre, 'no'); });
+    row.querySelector('.toggle-btn.pendiente').addEventListener('click', function() { marcar(a.nombre, 'pendiente'); });
+    list.appendChild(row);
+  });
+  updateProgress();
+}
+ 
+function encodeId(n) { return btoa(unescape(encodeURIComponent(n))).replace(/[^a-zA-Z0-9]/g,''); }
+ 
+function marcar(nombre, val) {
+  respuestas[nombre] = val;
+  const id = encodeId(nombre);
+  document.getElementById('row-' + id).className = 'ayudante-row answered-' + val;
+  document.getElementById('btn-si-' + id).classList.toggle('active', val === 'si');
+  document.getElementById('btn-no-' + id).classList.toggle('active', val === 'no');
+  document.getElementById('btn-pendiente-' + id).classList.toggle('active', val === 'pendiente');
+  updateProgress();
+}
+ 
+function updateProgress() {
+  const total = currentAyudantes.length;
+  const done = Object.keys(respuestas).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-text').textContent = done + ' de ' + total + ' respondidos';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('btn-confirmar').disabled = done < total;
+}
+ 
+function agregarOtro() {
+  otrosCount++;
+  const id = 'otro-' + otrosCount;
+  const row = document.createElement('div');
+  row.className = 'otro-row'; row.id = id;
+  const input = document.createElement('input');
+  input.className = 'otro-input'; input.type = 'text'; input.placeholder = 'Nombre completo';
+  const btn = document.createElement('button');
+  btn.className = 'otro-remove'; btn.textContent = '\u2715';
+  btn.addEventListener('click', function() { row.remove(); });
+  row.appendChild(input); row.appendChild(btn);
+  document.getElementById('otros-list').appendChild(row);
+}
+ 
+function getOtros() {
+  return Array.from(document.querySelectorAll('#otros-list .otro-input')).map(function(i){ return i.value.trim(); }).filter(function(v){ return v.length > 0; });
+}
+ 
+// Detect token from URL on load
+let existingToken = null;
+(function() {
+  const params = new URLSearchParams(window.location.search);
+  existingToken = params.get('token');
+  if (existingToken) {
+    // Show a banner indicating this is an edit
+    var banner = document.createElement('div');
+    banner.style.cssText = 'background:#1a3a2a;color:#c8a96e;text-align:center;padding:.6rem 1rem;font-size:.82rem;font-weight:600;letter-spacing:.04em;';
+    banner.textContent = '✏️ Modo edición — complete el formulario nuevamente para actualizar su respuesta';
+    document.body.insertBefore(banner, document.body.firstChild);
+  }
+})();
+ 
+async function confirmar() {
+  const siList = currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='si'; });
+  const noList = currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='no'; });
+  const otros = getOtros();
+  const correoProf = document.getElementById('correo-prof').value.trim();
+  const token = existingToken || (Math.random().toString(36).substr(2,9) + Math.random().toString(36).substr(2,9));
+  const fecha = new Date().toLocaleDateString('es-CL');
+ 
+  const fila = {
+    curso: currentCurso,
+    profesor: currentProf,
+    correo_profesor: correoProf,
+    token: token,
+    impresion_facultad: impresion === 'si' ? 'Sí' : 'No',
+    profesor_presente: profesorPresente === 'si' ? 'Sí' : profesorPresente === 'no' ? 'No' : 'No indicado',
+    cuidan_prueba: siList.map(function(a){ return a.nombre; }).join(', '),
+    no_cuidan: noList.map(function(a){ return a.nombre; }).join(', '),
+    por_confirmar: currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='pendiente'; }).map(function(a){ return a.nombre; }).join(', '),
+    otros: otros.join(', '),
+    observaciones: document.getElementById('observaciones').value.trim(),
+    fecha: fecha
+  };
+ 
+  const btn = document.getElementById('btn-confirmar');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try { await fetch(PA_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(fila)}); } catch(e) {}
+  sessionLog.push(fila);
+  updateSessionBar();
+  btn.textContent = 'Enviar →'; btn.disabled = false;
+  document.getElementById('sum-meta-header').textContent = currentCurso + ' · Prof. ' + currentProf;
+  document.getElementById('sum-meta').innerHTML = 'Curso: <span>' + currentCurso + '</span> &nbsp;·&nbsp; Profesor: <span>' + currentProf + '</span>';
+  document.getElementById('sum-impresion').innerHTML = impresion==='si' ? '<span class="summary-pill imp-si">🖨️ Sí requiere impresión</span>' : '<span class="summary-pill imp-no">✗ No requiere impresión</span>';
+  document.getElementById('sum-si').innerHTML = siList.length ? siList.map(function(a){ return '<span class="summary-pill si">✔ '+a.nombre+'</span>'; }).join('') : '<div class="empty">Ninguno</div>';
+  document.getElementById('sum-no').innerHTML = noList.length ? noList.map(function(a){ return '<span class="summary-pill no">✘ '+a.nombre+'</span>'; }).join('') : '<div class="empty">Ninguno</div>';
+  var pendienteList = currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='pendiente'; });
+  document.getElementById('sum-pendiente').innerHTML = pendienteList.length ? pendienteList.map(function(a){ return '<span class="summary-pill pendiente">⏳ '+a.nombre+'</span>'; }).join('') : '<div class="empty">Ninguno</div>';
+  document.getElementById('sum-prof-presente').innerHTML = '<span class="summary-pill ' + (profesorPresente === 'si' ? 'si' : profesorPresente === 'no' ? 'no' : 'otro') + '">' + (profesorPresente === 'si' ? '✔ Sí' : profesorPresente === 'no' ? '✘ No' : 'No indicado') + '</span>';
+  var obs = document.getElementById('observaciones').value.trim();
+  document.getElementById('sum-observaciones').innerHTML = obs ? '<p style="font-size:.88rem;color:var(--text);padding:.5rem 0;">'+obs+'</p>' : '<div class="empty">Sin observaciones</div>';
+  var sumOtros = document.getElementById('sum-otros');
+  var sumOtrosTitle = document.getElementById('sum-otros-title');
+  if (otros.length) { sumOtrosTitle.style.display='flex'; sumOtros.innerHTML=otros.map(function(n){ return '<span class="summary-pill otro">👤 '+n+'</span>'; }).join(''); }
+  else { sumOtrosTitle.style.display='none'; sumOtros.innerHTML=''; }
+  document.getElementById('form-section').style.display='none';
+  document.getElementById('summary').classList.add('visible');
+  setStep(4);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+ 
+function reiniciar() {
+  document.getElementById('summary').classList.remove('visible');
+  document.getElementById('form-section').style.display='block';
+  setStep(3);
+  document.getElementById('ayudantes-card').scrollIntoView({behavior:'smooth'});
+}
+ 
+function updateSessionBar() {
+  const cursos = new Set(sessionLog.map(function(r){ return r.curso+'|'+r.profesor; })).size;
+  document.getElementById('session-count').textContent = cursos;
+  document.getElementById('session-hint').textContent = cursos > 0 ? '('+sessionLog.length+' ayudantes en '+cursos+' curso'+(cursos>1?'s':'')+')' : 'completa al menos uno para descargar Excel';
+}
+ 
+function descargarExcel() {
+  if (!sessionLog.length) return;
+  const headers = ['Curso','Profesor','Ayudante','Correo','Coordinador','Cuida Prueba','Impresión Facultad','Tipo','Fecha'];
+  const rows = sessionLog.map(function(r){ return [r.curso,r.profesor,r.ayudante,r.correo,r.coordinador,r.cuida_prueba,r.impresion_facultad,r.tipo,r.fecha]; });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([headers].concat(rows));
+  ws['!cols'] = [{wch:32},{wch:22},{wch:32},{wch:28},{wch:12},{wch:14},{wch:20},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, ws, 'Pruebas 202610');
+  XLSX.writeFile(wb, 'vigilancia_pruebas_202610_'+new Date().toISOString().slice(0,10)+'.xlsx');
+}
+ 
+function exportarTexto() {
+  const siList = currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='si'; }).map(function(a){ return a.nombre; });
+  const noList = currentAyudantes.filter(function(a){ return respuestas[a.nombre]==='no'; }).map(function(a){ return a.nombre; });
+  const otros = getOtros();
+  const cuidan = siList.concat(otros.map(function(n){ return n+' (otro)'; })).map(function(n){ return '  - '+n; }).join('\n');
+  const nocuidan = noList.map(function(n){ return '  - '+n; }).join('\n');
+  const texto = 'SEMANA DE PRUEBAS 202610\nCurso: '+currentCurso+'\nProfesor: '+currentProf+'\nImpresion: '+(impresion==='si'?'SI':'NO')+'\n\nCUIDA LA PRUEBA:\n'+cuidan+'\n\nNO CUIDA:\n'+nocuidan;
+  navigator.clipboard.writeText(texto).then(function(){
+    var btn=document.querySelector('.btn-export'); btn.textContent='✓ ¡Copiado!';
+    setTimeout(function(){ btn.innerHTML='📋 Copiar resumen'; },2000);
+  }).catch(function(){ alert(texto); });
+}
+ 
+function setStep(n) {
+  [1,2,3,4].forEach(function(i){
+    var el=document.getElementById('step'+i); if(!el) return;
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done'); else if(i===n) el.classList.add('active');
+  });
+}
+</script>
+</body>
+</html>
